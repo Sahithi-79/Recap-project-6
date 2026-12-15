@@ -14,5 +14,18 @@ export default defineConfig({
     setupFiles: "./src/setupTests.ts",
     // the starter has no tests yet
     passWithNoTests: true,
+    include: ["src/**/*.test.{ts,tsx}"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "lcov"],
+      reportsDirectory: "coverage",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: [
+        "src/**/*.test.{ts,tsx}",
+        "src/setupTests.ts",
+        "src/vite-env.d.ts",
+        "src/index.tsx",
+      ],
+    },
   },
 });
