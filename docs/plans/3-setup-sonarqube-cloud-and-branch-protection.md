@@ -49,8 +49,8 @@ Before committing the repository changes: `npm run check`, `npm run lint`, `npm 
 ### 1. `sonar-project.properties` (new, repo root)
 
 ```properties
-sonar.projectKey=<PLACEHOLDER_SONAR_PROJECT_KEY>
-sonar.organization=<PLACEHOLDER_SONAR_ORGANIZATION_KEY>
+sonar.projectKey=Sahithi-79_Recap-project-6
+sonar.organization=sahithi-79
 
 sonar.sources=src
 sonar.tests=src
@@ -67,7 +67,7 @@ sonar.sourceEncoding=UTF-8
 - `sonar.exclusions` with the same patterns keeps test files out of the sources, so they are not counted twice.
 - `sonar.coverage.exclusions` lists entry/setup files without tests (`src/index.tsx` as named in the issue), matching the Vitest coverage excludes in `vite.config.ts`.
 - `sonar.javascript.lcov.reportPaths` points to the Vitest lcov report (AC 2); the lcov report covers `.ts` and `.tsx` sources because Vitest's `coverage.include` is `src/**/*.{ts,tsx}`.
-- `<PLACEHOLDER_SONAR_PROJECT_KEY>` and `<PLACEHOLDER_SONAR_ORGANIZATION_KEY>` are placeholders, not real values. No default is assumed. You will provide the actual keys after creating the SonarQube Cloud project, and they replace the placeholders before the file is committed. See Open questions.
+- These are the confirmed SonarQube Cloud keys: organization key `sahithi-79` and project key `Sahithi-79_Recap-project-6`.
 
 ### 2. `.github/workflows/sonar.yml` (new)
 
@@ -135,7 +135,9 @@ Do 1–2 **before** the PR is opened, so the first `sonar` run can succeed. Do 3
 
 ## Open questions
 
-1. The SonarQube Cloud **organization key** and **project key** are unknown until you create the project. The plan uses the placeholders `<PLACEHOLDER_SONAR_ORGANIZATION_KEY>` and `<PLACEHOLDER_SONAR_PROJECT_KEY>` and assumes no defaults. You will provide the actual values (shown under Project → Information) after creating the project.
+1. **Resolved:** the SonarQube Cloud organization and project keys are confirmed.
+   - Organization key: `sahithi-79`
+   - Project key: `Sahithi-79_Recap-project-6`
 2. The quality gate check name: "SonarCloud Code Analysis" is the expected name. It must be verified on the PR after the first successful workflow run and before configuring branch protection.
 3. `gh` is not installed here, so I could not confirm that GitHub issue #3 is exactly the template `03-…`; I assumed it is (the create-issues script creates the issues in file order).
 4. I don't have the handout of the Code Quality Tooling and Code Review session itself; if it uses a different scan action version or extra properties, tell me and I'll match it.
