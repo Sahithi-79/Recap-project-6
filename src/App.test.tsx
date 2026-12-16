@@ -289,3 +289,64 @@ test("fetches the art pieces once from the API", async () => {
   expect(fetchMock).toHaveBeenCalledTimes(1);
   expect(fetchMock).toHaveBeenCalledWith(API_URL);
 });
+
+test("displays the details of an art piece on the route /art-pieces/:slug", async () => {
+  stubFetchSuccess();
+
+  renderApp("/art-pieces/the-harvesters");
+
+  expect(
+    await screen.findByRole("heading", { name: "The Harvesters" })
+  ).toBeInTheDocument();
+  expect(screen.getByText(/1565/)).toBeInTheDocument();
+  expect(screen.getByText(/Genre Painting/)).toBeInTheDocument();
+  expect(
+    screen.queryByRole("heading", { name: "Wheat Field with Cypresses" })
+  ).not.toBeInTheDocument();
+  expect(screen.queryByRole("list")).not.toBeInTheDocument();
+});
+
+test("shows the details page when clicking an art piece in the gallery", async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+
+  renderApp("/art-pieces");
+
+  const items = within(await screen.findByRole("list")).getAllByRole(
+    "listitem"
+  );
+  await user.click(within(items[1]).getByRole("link"));
+
+  expect(
+    await screen.findByRole("heading", { name: "The Harvesters" })
+  ).toBeInTheDocument();
+  expect(screen.getByText(/1565/)).toBeInTheDocument();
+  expect(screen.getByText(/Genre Painting/)).toBeInTheDocument();
+  expect(screen.queryByRole("list")).not.toBeInTheDocument();
+});
+
+test('shows the gallery when clicking "Back to gallery" on the details page', async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+
+  renderApp("/art-pieces/the-harvesters");
+
+  await screen.findByRole("heading", { name: "The Harvesters" });
+  await user.click(screen.getByRole("link", { name: /back to gallery/i }));
+
+  expect(
+    await screen.findByRole("heading", { name: "Gallery" })
+  ).toBeInTheDocument();
+  const list = screen.getByRole("list");
+  expect(within(list).getAllByRole("listitem")).toHaveLength(pieces.length);
+});
+
+test('displays "Art piece not found" for an unknown slug', async () => {
+  stubFetchSuccess();
+
+  renderApp("/art-pieces/does-not-exist");
+
+  expect(await screen.findByText("Art piece not found")).toBeInTheDocument();
+  expect(screen.queryByText("Page not found")).not.toBeInTheDocument();
+  expect(screen.getByRole("navigation")).toBeInTheDocument();
+});
