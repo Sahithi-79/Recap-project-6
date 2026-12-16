@@ -46,7 +46,7 @@ Tasks from the issue: create a new component for displaying the art piece detail
 | 9   | `App` at `/art-pieces/the-harvesters`: clicking "Back to gallery" shows the "Gallery" heading and the full list.                       | `src/App.test.tsx`                        |
 | 10  | `App` at `/art-pieces/does-not-exist` shows "Art piece not found", not "Page not found", and the navigation is still shown (no crash). | `src/App.test.tsx`                        |
 
-Existing tests: only setup changes, as agreed — add `year`/`genre` to the `pieces` fixtures in `App.test.tsx` and `ArtPieces.test.tsx`, and wrap the `ArtPieces` renders in `MemoryRouter`. No assertion is changed or removed. All existing tests must still pass.
+Existing tests: only setup changes, as agreed — add `year`/`genre` to the `pieces` fixtures in `App.test.tsx`, `ArtPieces.test.tsx` and `src/utils/getRandomArtPiece.test.ts` (the last one added during implementation, confirmed with you), and wrap the `ArtPieces` renders in `MemoryRouter`. No assertion is changed or removed. All existing tests must still pass.
 
 ## Files to change
 
@@ -74,5 +74,5 @@ Existing tests: only setup changes, as agreed — add `year`/`genre` to the `pie
 None. Decisions taken (confirmed with you):
 
 - The back button is a `Link` to `/art-pieces` labeled "← Back to gallery" (always lands on the Gallery, also after a direct visit).
-- Existing tests get setup-only updates (fixtures gain `year`/`genre`, `ArtPieces` renders wrapped in `MemoryRouter`).
+- Existing tests get setup-only updates (fixtures in `App.test.tsx`, `ArtPieces.test.tsx` and `getRandomArtPiece.test.ts` gain `year`/`genre`, `ArtPieces` renders wrapped in `MemoryRouter`).
 - "Art piece not found" shows once the pieces have loaded (the loading message shows before, as for other routes).
