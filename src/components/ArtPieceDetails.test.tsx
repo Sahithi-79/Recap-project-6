@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 
 import ArtPieceDetails from "./ArtPieceDetails";
@@ -11,7 +12,7 @@ const piece = {
   genre: "Genre Painting",
 };
 
-function renderDetails() {
+function renderDetails(isFavorite = false, onToggleFavorite = vi.fn()) {
   render(
     <MemoryRouter>
       <ArtPieceDetails
@@ -20,6 +21,8 @@ function renderDetails() {
         artist={piece.artist}
         year={piece.year}
         genre={piece.genre}
+        isFavorite={isFavorite}
+        onToggleFavorite={onToggleFavorite}
       />
     </MemoryRouter>
   );
@@ -66,4 +69,30 @@ test("displays a back link to the gallery", () => {
   expect(
     screen.getByRole("link", { name: /back to gallery/i })
   ).toHaveAttribute("href", "/art-pieces");
+});
+
+test("displays a favorite button that toggles the favorite status", async () => {
+  const user = userEvent.setup();
+  const onToggleFavorite = vi.fn();
+  renderDetails(false, onToggleFavorite);
+
+  await user.click(screen.getByRole("button", { name: "Favorite" }));
+
+  expect(onToggleFavorite).toHaveBeenCalledTimes(1);
+});
+
+test("highlights a favorite art piece", () => {
+  renderDetails(true);
+
+  expect(screen.getByRole("article")).toHaveClass("is-favorite");
+  expect(screen.getByRole("button", { name: "Favorite" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+});
+
+test("does not highlight a non-favorite art piece", () => {
+  renderDetails(false);
+
+  expect(screen.getByRole("article")).not.toHaveClass("is-favorite");
 });

@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import Spotlight from "./Spotlight";
 
@@ -8,9 +9,15 @@ const piece = {
   artist: "Vincent van Gogh",
 };
 
-function renderSpotlight() {
+function renderSpotlight(isFavorite = false, onToggleFavorite = vi.fn()) {
   render(
-    <Spotlight image={piece.image} title={piece.title} artist={piece.artist} />
+    <Spotlight
+      image={piece.image}
+      title={piece.title}
+      artist={piece.artist}
+      isFavorite={isFavorite}
+      onToggleFavorite={onToggleFavorite}
+    />
   );
 }
 
@@ -27,4 +34,24 @@ test("displays the artist's name of the spotlight art piece", () => {
   renderSpotlight();
 
   expect(screen.getByText("Vincent van Gogh")).toBeInTheDocument();
+});
+
+test("displays a favorite button that toggles the favorite status", async () => {
+  const user = userEvent.setup();
+  const onToggleFavorite = vi.fn();
+  renderSpotlight(false, onToggleFavorite);
+
+  await user.click(screen.getByRole("button", { name: "Favorite" }));
+
+  expect(onToggleFavorite).toHaveBeenCalledTimes(1);
+});
+
+test("highlights a favorite spotlight art piece", () => {
+  renderSpotlight(true);
+
+  expect(screen.getByRole("article")).toHaveClass("is-favorite");
+  expect(screen.getByRole("button", { name: "Favorite" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
 });

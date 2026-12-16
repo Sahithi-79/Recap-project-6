@@ -48,9 +48,18 @@ nav a.active {
   list-style: none;
 }
 
+.art-list li {
+  position: relative;
+}
+
 .art-piece {
   position: relative;
   margin: 0;
+}
+
+.art-piece.is-favorite img {
+  outline: 3px solid #d6336c;
+  outline-offset: 2px;
 }
 
 .art-piece img {
@@ -90,10 +99,18 @@ nav a.active {
   color: #d6336c;
 }
 
+.details-image {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
 .details img {
-  width: 100%;
-  max-height: 32rem;
-  object-fit: contain;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 36rem;
 }
 
 .palette {

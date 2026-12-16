@@ -1,11 +1,15 @@
 import { Link } from "react-router";
 
+import FavoriteButton from "./FavoriteButton";
+
 type ArtPieceDetailsProps = {
   image: string;
   title: string;
   artist: string;
   year: string;
   genre: string;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
 };
 
 export default function ArtPieceDetails({
@@ -14,10 +18,22 @@ export default function ArtPieceDetails({
   artist,
   year,
   genre,
+  isFavorite,
+  onToggleFavorite,
 }: ArtPieceDetailsProps) {
   return (
-    <article className="art-piece details">
-      <img src={image} alt={`${title} by ${artist}`} />
+    <article
+      className={
+        isFavorite ? "art-piece details is-favorite" : "art-piece details"
+      }
+    >
+      <div className="details-image">
+        <img src={image} alt={`${title} by ${artist}`} />
+        <FavoriteButton
+          isFavorite={isFavorite}
+          onToggleFavorite={onToggleFavorite}
+        />
+      </div>
       <h1>{title}</h1>
       <p>{artist}</p>
       <p>Year: {year}</p>
