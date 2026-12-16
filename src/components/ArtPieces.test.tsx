@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 
 import type { ArtPiece } from "../types";
 import ArtPieces from "./ArtPieces";
@@ -30,19 +31,39 @@ const pieces: ArtPiece[] = [
   },
 ];
 
+function renderArtPieces() {
+  render(
+    <MemoryRouter>
+      <ArtPieces pieces={pieces} />
+    </MemoryRouter>
+  );
+}
+
 test("displays all art pieces in a list", () => {
-  render(<ArtPieces pieces={pieces} />);
+  renderArtPieces();
 
   const list = screen.getByRole("list");
   expect(within(list).getAllByRole("listitem")).toHaveLength(pieces.length);
 });
 
 test("displays the title of every art piece", () => {
-  render(<ArtPieces pieces={pieces} />);
+  renderArtPieces();
 
   for (const piece of pieces) {
     expect(
       screen.getByRole("heading", { name: piece.name })
     ).toBeInTheDocument();
   }
+});
+
+test("links every art piece to its details page", () => {
+  renderArtPieces();
+
+  const items = within(screen.getByRole("list")).getAllByRole("listitem");
+  pieces.forEach((piece, index) => {
+    expect(within(items[index]).getByRole("link")).toHaveAttribute(
+      "href",
+      `/art-pieces/${piece.slug}`
+    );
+  });
 });
