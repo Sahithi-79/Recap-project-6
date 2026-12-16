@@ -5,6 +5,7 @@ import useSWR from "swr";
 import "./styles.css";
 import ArtPieceDetailsPage from "./components/ArtPieceDetailsPage";
 import ArtPieces from "./components/ArtPieces";
+import FavoritesPage from "./components/FavoritesPage";
 import Navigation from "./components/Navigation";
 import Spotlight from "./components/Spotlight";
 import type { ArtPiece, ArtPieceInfo } from "./types";
@@ -97,6 +98,7 @@ export default function App() {
           path="/art-pieces"
           element={
             <ArtPieces
+              title="Gallery"
               pieces={data}
               artPiecesInfo={artPiecesInfo}
               onToggleFavorite={handleToggleFavorite}
@@ -107,6 +109,16 @@ export default function App() {
           path="/art-pieces/:slug"
           element={
             <ArtPieceDetailsPage
+              pieces={data}
+              artPiecesInfo={artPiecesInfo}
+              onToggleFavorite={handleToggleFavorite}
+            />
+          }
+        />
+        <Route
+          path="/favorites"
+          element={
+            <FavoritesPage
               pieces={data}
               artPiecesInfo={artPiecesInfo}
               onToggleFavorite={handleToggleFavorite}

@@ -34,11 +34,13 @@ const pieces: ArtPiece[] = [
 
 function renderArtPieces(
   artPiecesInfo: ArtPieceInfo[] = [],
-  onToggleFavorite = vi.fn()
+  onToggleFavorite = vi.fn(),
+  title = "Gallery"
 ) {
   render(
     <MemoryRouter>
       <ArtPieces
+        title={title}
         pieces={pieces}
         artPiecesInfo={artPiecesInfo}
         onToggleFavorite={onToggleFavorite}
@@ -46,6 +48,17 @@ function renderArtPieces(
     </MemoryRouter>
   );
 }
+
+test("displays the given title as heading", () => {
+  renderArtPieces([], vi.fn(), "Favorites");
+
+  expect(
+    screen.getByRole("heading", { level: 1, name: "Favorites" })
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole("heading", { name: "Gallery" })
+  ).not.toBeInTheDocument();
+});
 
 test("displays all art pieces in a list", () => {
   renderArtPieces();

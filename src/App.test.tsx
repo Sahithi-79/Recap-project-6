@@ -205,6 +205,83 @@ test.each(["/", "/art-pieces", "/does-not-exist"])(
   }
 );
 
+test.each(["/", "/art-pieces", "/favorites", "/does-not-exist"])(
+  'displays the "Favorites" link in the navigation on the route %s',
+  async (path) => {
+    stubFetchSuccess();
+
+    renderApp(path);
+
+    await waitFor(() =>
+      expect(screen.queryByText(/loading/i)).not.toBeInTheDocument()
+    );
+    const navigations = screen.getAllByRole("navigation");
+    expect(navigations).toHaveLength(1);
+    expect(
+      within(navigations[0]).getByRole("link", { name: "Favorites" })
+    ).toHaveAttribute("href", "/favorites");
+  }
+);
+
+test('shows the Favorites page when clicking the "Favorites" link', async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+
+  renderApp("/art-pieces");
+
+  await screen.findByRole("heading", { name: "Gallery" });
+  await user.click(screen.getByRole("link", { name: "Favorites" }));
+
+  expect(
+    await screen.findByRole("heading", { name: "Favorites" })
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole("heading", { name: "Gallery" })
+  ).not.toBeInTheDocument();
+});
+
+test('does not display "Page not found" on the route /favorites', async () => {
+  stubFetchSuccess();
+
+  renderApp("/favorites");
+
+  expect(
+    await screen.findByRole("heading", { name: "Favorites" })
+  ).toBeInTheDocument();
+  expect(screen.queryByText("Page not found")).not.toBeInTheDocument();
+});
+
+test("lists a piece marked in the gallery on the Favorites page and removes it when unmarked", async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+
+  renderApp("/art-pieces");
+
+  const galleryItems = within(await screen.findByRole("list")).getAllByRole(
+    "listitem"
+  );
+  await user.click(
+    within(galleryItems[1]).getByRole("button", { name: "Favorite" })
+  );
+  await user.click(screen.getByRole("link", { name: "Favorites" }));
+
+  await screen.findByRole("heading", { name: "Favorites" });
+  const favoriteItems = within(screen.getByRole("list")).getAllByRole(
+    "listitem"
+  );
+  expect(favoriteItems).toHaveLength(1);
+  expect(
+    within(favoriteItems[0]).getByRole("heading", { name: "The Harvesters" })
+  ).toBeInTheDocument();
+
+  await user.click(
+    within(favoriteItems[0]).getByRole("button", { name: "Favorite" })
+  );
+
+  expect(screen.getByText("No favorites yet.")).toBeInTheDocument();
+  expect(screen.queryByRole("list")).not.toBeInTheDocument();
+});
+
 test('shows the Spotlight page when clicking the "Spotlight" link', async () => {
   const user = userEvent.setup();
   stubFetchSuccess();

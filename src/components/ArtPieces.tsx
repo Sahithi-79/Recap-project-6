@@ -6,19 +6,21 @@ import ArtPiecePreview from "./ArtPiecePreview";
 import FavoriteButton from "./FavoriteButton";
 
 type ArtPiecesProps = {
+  title: string;
   pieces: ArtPiece[];
   artPiecesInfo: ArtPieceInfo[];
   onToggleFavorite: (slug: string) => void;
 };
 
 export default function ArtPieces({
+  title,
   pieces,
   artPiecesInfo,
   onToggleFavorite,
 }: ArtPiecesProps) {
   return (
     <>
-      <h1>Gallery</h1>
+      <h1>{title}</h1>
       <ul className="art-list">
         {pieces.map((piece) => {
           const isPieceFavorite = isFavorite(artPiecesInfo, piece.slug);

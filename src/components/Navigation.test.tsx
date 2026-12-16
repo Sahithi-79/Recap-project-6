@@ -29,6 +29,28 @@ test('displays a navigation link labeled "Gallery" to /art-pieces', () => {
   );
 });
 
+test('displays a navigation link labeled "Favorites" to /favorites', () => {
+  renderNavigation("/");
+
+  expect(screen.getByRole("link", { name: "Favorites" })).toHaveAttribute(
+    "href",
+    "/favorites"
+  );
+});
+
+test("highlights only the Favorites link on the route /favorites", () => {
+  renderNavigation("/favorites");
+
+  const favoritesLink = screen.getByRole("link", { name: "Favorites" });
+  expect(favoritesLink).toHaveClass("active");
+  expect(favoritesLink).toHaveAttribute("aria-current", "page");
+  for (const name of ["Spotlight", "Gallery"]) {
+    const link = screen.getByRole("link", { name });
+    expect(link).not.toHaveClass("active");
+    expect(link).not.toHaveAttribute("aria-current");
+  }
+});
+
 test("highlights the Spotlight link on the route /", () => {
   renderNavigation("/");
 
