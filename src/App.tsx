@@ -76,6 +76,7 @@ export default function App() {
           }
         />
         <Route path="/art-pieces" element={<ArtPieces pieces={data} />} />
+        <Route path="*" element={<h1>Page not found</h1>} />
       </Routes>
     </Layout>
   );

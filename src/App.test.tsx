@@ -248,6 +248,34 @@ test("highlights the link of the current page after navigating", async () => {
   );
 });
 
+test('displays "Page not found" on an unknown route', async () => {
+  stubFetchSuccess();
+
+  renderApp("/does-not-exist");
+
+  expect(await screen.findByText("Page not found")).toBeInTheDocument();
+  expect(
+    screen.queryByRole("heading", { name: "Spotlight" })
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("heading", { name: "Gallery" })
+  ).not.toBeInTheDocument();
+});
+
+test.each(["/", "/art-pieces"])(
+  'does not display "Page not found" on the route %s',
+  async (path) => {
+    stubFetchSuccess();
+
+    renderApp(path);
+
+    await waitFor(() =>
+      expect(screen.queryByText(/loading/i)).not.toBeInTheDocument()
+    );
+    expect(screen.queryByText("Page not found")).not.toBeInTheDocument();
+  }
+);
+
 test("fetches the art pieces once from the API", async () => {
   const fetchMock = stubFetchSuccess();
 
