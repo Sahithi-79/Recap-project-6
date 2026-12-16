@@ -1,0 +1,98 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { SWRConfig } from "swr";
+
+import App from "./App";
+import type { ArtPiece } from "./types";
+
+const API_URL = "https://example-apis.vercel.app/api/art";
+
+const pieces: ArtPiece[] = [
+  {
+    slug: "wheat-field-with-cypresses",
+    artist: "Vincent van Gogh",
+    name: "Wheat Field with Cypresses",
+    imageSource: "https://example.com/wheat-field.jpg",
+  },
+  {
+    slug: "the-harvesters",
+    artist: "Pieter Bruegel the Elder",
+    name: "The Harvesters",
+    imageSource: "https://example.com/the-harvesters.jpg",
+  },
+];
+
+function stubFetch(response: Promise<Partial<Response>>) {
+  const fetchMock = vi.fn(() => response);
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+function stubFetchSuccess() {
+  return stubFetch(Promise.resolve({ ok: true, json: async () => pieces }));
+}
+
+function renderApp(path: string) {
+  render(
+    <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </SWRConfig>
+  );
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+test("displays the list of all art pieces on the route /art-pieces", async () => {
+  stubFetchSuccess();
+
+  renderApp("/art-pieces");
+
+  const list = await screen.findByRole("list");
+  expect(within(list).getAllByRole("listitem")).toHaveLength(pieces.length);
+  expect(
+    screen.getByRole("heading", { name: "The Harvesters" })
+  ).toBeInTheDocument();
+});
+
+test("does not display the gallery list on the route /", async () => {
+  stubFetchSuccess();
+
+  renderApp("/");
+
+  await waitFor(() =>
+    expect(screen.queryByText(/loading/i)).not.toBeInTheDocument()
+  );
+  expect(screen.queryByRole("list")).not.toBeInTheDocument();
+});
+
+test("displays a loading message while the art pieces are loading", () => {
+  stubFetch(new Promise(() => {}));
+
+  renderApp("/art-pieces");
+
+  expect(screen.getByText(/loading/i)).toBeInTheDocument();
+});
+
+test("displays an error message when the art pieces cannot be loaded", async () => {
+  stubFetch(Promise.resolve({ ok: false, status: 500 }));
+
+  renderApp("/art-pieces");
+
+  expect(await screen.findByText(/failed to load/i)).toBeInTheDocument();
+  expect(screen.queryByRole("list")).not.toBeInTheDocument();
+});
+
+test("fetches the art pieces once from the API", async () => {
+  const fetchMock = stubFetchSuccess();
+
+  renderApp("/art-pieces");
+
+  await screen.findByRole("list");
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(fetchMock).toHaveBeenCalledWith(API_URL);
+});
