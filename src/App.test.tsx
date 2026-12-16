@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, useNavigate } from "react-router";
 import { SWRConfig } from "swr";
 
 import App from "./App";
@@ -85,6 +86,98 @@ test("displays an error message when the art pieces cannot be loaded", async () 
 
   expect(await screen.findByText(/failed to load/i)).toBeInTheDocument();
   expect(screen.queryByRole("list")).not.toBeInTheDocument();
+});
+
+test("displays the spotlight on the route /", async () => {
+  stubFetchSuccess();
+
+  renderApp("/");
+
+  expect(
+    await screen.findByRole("heading", { name: "Spotlight" })
+  ).toBeInTheDocument();
+});
+
+test("does not display the spotlight on the route /art-pieces", async () => {
+  stubFetchSuccess();
+
+  renderApp("/art-pieces");
+
+  await screen.findByRole("list");
+  expect(
+    screen.queryByRole("heading", { name: "Spotlight" })
+  ).not.toBeInTheDocument();
+});
+
+test("displays the image and artist of the randomly selected art piece on the route /", async () => {
+  stubFetchSuccess();
+  vi.spyOn(Math, "random").mockReturnValue(0.999);
+
+  renderApp("/");
+
+  const image = await screen.findByRole("img", {
+    name: "The Harvesters by Pieter Bruegel the Elder",
+  });
+  expect(image).toHaveAttribute("src", pieces[1].imageSource);
+  expect(screen.getByText("Pieter Bruegel the Elder")).toBeInTheDocument();
+  expect(screen.queryByText("Vincent van Gogh")).not.toBeInTheDocument();
+});
+
+function TestNavigation() {
+  const navigate = useNavigate();
+  return (
+    <>
+      <button type="button" onClick={() => navigate("/art-pieces")}>
+        Go to gallery
+      </button>
+      <button type="button" onClick={() => navigate("/")}>
+        Go to spotlight
+      </button>
+    </>
+  );
+}
+
+test("keeps the same spotlight art piece for the whole session", async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+  const randomMock = vi.spyOn(Math, "random").mockReturnValue(0);
+  const appWithNavigation = () => (
+    <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
+      <MemoryRouter initialEntries={["/"]}>
+        <TestNavigation />
+        <App />
+      </MemoryRouter>
+    </SWRConfig>
+  );
+
+  const { rerender } = render(appWithNavigation());
+
+  const spotlightName = "Wheat Field with Cypresses by Vincent van Gogh";
+  expect(
+    await screen.findByRole("img", { name: spotlightName })
+  ).toBeInTheDocument();
+
+  // A new random pick from now on would select the other art piece.
+  randomMock.mockReturnValue(0.999);
+
+  rerender(appWithNavigation());
+  expect(screen.getByRole("img", { name: spotlightName })).toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "Go to gallery" }));
+  expect(await screen.findByRole("list")).toBeInTheDocument();
+  expect(
+    screen.queryByRole("heading", { name: "Spotlight" })
+  ).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "Go to spotlight" }));
+  expect(
+    await screen.findByRole("img", { name: spotlightName })
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole("img", {
+      name: "The Harvesters by Pieter Bruegel the Elder",
+    })
+  ).not.toBeInTheDocument();
 });
 
 test("fetches the art pieces once from the API", async () => {
