@@ -7,8 +7,9 @@ import ArtPieceDetailsPage from "./components/ArtPieceDetailsPage";
 import ArtPieces from "./components/ArtPieces";
 import Navigation from "./components/Navigation";
 import Spotlight from "./components/Spotlight";
-import type { ArtPiece } from "./types";
+import type { ArtPiece, ArtPieceInfo } from "./types";
 import getRandomArtPiece from "./utils/getRandomArtPiece";
+import isFavorite from "./utils/isFavorite";
 
 const API_URL = "https://example-apis.vercel.app/api/art";
 
@@ -37,6 +38,18 @@ function Layout({ children }: LayoutProps) {
 export default function App() {
   const { data, error, isLoading } = useSWR<ArtPiece[]>(API_URL, fetcher);
   const [spotlightSlug, setSpotlightSlug] = useState<string>();
+  const [artPiecesInfo, setArtPiecesInfo] = useState<ArtPieceInfo[]>([]);
+
+  function handleToggleFavorite(slug: string) {
+    setArtPiecesInfo((currentInfo) => {
+      if (!currentInfo.some((info) => info.slug === slug)) {
+        return [...currentInfo, { slug, isFavorite: true }];
+      }
+      return currentInfo.map((info) =>
+        info.slug === slug ? { ...info, isFavorite: !info.isFavorite } : info
+      );
+    });
+  }
 
   if (isLoading) {
     return (
@@ -72,14 +85,33 @@ export default function App() {
                 image={spotlightPiece.imageSource}
                 title={spotlightPiece.name}
                 artist={spotlightPiece.artist}
+                isFavorite={isFavorite(artPiecesInfo, spotlightPiece.slug)}
+                onToggleFavorite={() =>
+                  handleToggleFavorite(spotlightPiece.slug)
+                }
               />
             )
           }
         />
-        <Route path="/art-pieces" element={<ArtPieces pieces={data} />} />
+        <Route
+          path="/art-pieces"
+          element={
+            <ArtPieces
+              pieces={data}
+              artPiecesInfo={artPiecesInfo}
+              onToggleFavorite={handleToggleFavorite}
+            />
+          }
+        />
         <Route
           path="/art-pieces/:slug"
-          element={<ArtPieceDetailsPage pieces={data} />}
+          element={
+            <ArtPieceDetailsPage
+              pieces={data}
+              artPiecesInfo={artPiecesInfo}
+              onToggleFavorite={handleToggleFavorite}
+            />
+          }
         />
         <Route path="*" element={<h1>Page not found</h1>} />
       </Routes>

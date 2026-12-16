@@ -350,3 +350,78 @@ test('displays "Art piece not found" for an unknown slug', async () => {
   expect(screen.queryByText("Page not found")).not.toBeInTheDocument();
   expect(screen.getByRole("navigation")).toBeInTheDocument();
 });
+
+test("marks an art piece as favorite in the gallery and removes it again", async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+
+  renderApp("/art-pieces");
+
+  const items = within(await screen.findByRole("list")).getAllByRole(
+    "listitem"
+  );
+  const firstButton = within(items[0]).getByRole("button", {
+    name: "Favorite",
+  });
+  const secondButton = within(items[1]).getByRole("button", {
+    name: "Favorite",
+  });
+  expect(secondButton).toHaveAttribute("aria-pressed", "false");
+
+  await user.click(secondButton);
+
+  expect(secondButton).toHaveAttribute("aria-pressed", "true");
+  expect(firstButton).toHaveAttribute("aria-pressed", "false");
+
+  await user.click(secondButton);
+
+  expect(secondButton).toHaveAttribute("aria-pressed", "false");
+});
+
+test("keeps the favorite status when opening the details page from the gallery", async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+
+  renderApp("/art-pieces");
+
+  const items = within(await screen.findByRole("list")).getAllByRole(
+    "listitem"
+  );
+  await user.click(within(items[1]).getByRole("button", { name: "Favorite" }));
+  await user.click(within(items[1]).getByRole("link"));
+
+  await screen.findByRole("heading", { name: "The Harvesters" });
+  expect(screen.getByRole("button", { name: "Favorite" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+});
+
+test("marks the spotlight art piece as favorite and keeps it in the gallery", async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+  vi.spyOn(Math, "random").mockReturnValue(0.999);
+
+  renderApp("/");
+
+  await screen.findByRole("img", {
+    name: "The Harvesters by Pieter Bruegel the Elder",
+  });
+  const spotlightButton = screen.getByRole("button", { name: "Favorite" });
+
+  await user.click(spotlightButton);
+
+  expect(spotlightButton).toHaveAttribute("aria-pressed", "true");
+
+  await user.click(screen.getByRole("link", { name: "Gallery" }));
+
+  const items = within(await screen.findByRole("list")).getAllByRole(
+    "listitem"
+  );
+  expect(
+    within(items[1]).getByRole("button", { name: "Favorite" })
+  ).toHaveAttribute("aria-pressed", "true");
+  expect(
+    within(items[0]).getByRole("button", { name: "Favorite" })
+  ).toHaveAttribute("aria-pressed", "false");
+});

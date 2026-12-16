@@ -8,12 +8,13 @@ const piece = {
   artist: "Vincent van Gogh",
 };
 
-function renderPreview() {
+function renderPreview(isFavorite = false) {
   render(
     <ArtPiecePreview
       image={piece.image}
       title={piece.title}
       artist={piece.artist}
+      isFavorite={isFavorite}
     />
   );
 }
@@ -39,4 +40,16 @@ test("displays the artist's name of the art piece", () => {
   renderPreview();
 
   expect(screen.getByText("Vincent van Gogh")).toBeInTheDocument();
+});
+
+test("highlights a favorite art piece", () => {
+  renderPreview(true);
+
+  expect(screen.getByRole("article")).toHaveClass("is-favorite");
+});
+
+test("does not highlight a non-favorite art piece", () => {
+  renderPreview(false);
+
+  expect(screen.getByRole("article")).not.toHaveClass("is-favorite");
 });

@@ -1,28 +1,44 @@
 import { Link } from "react-router";
 
-import type { ArtPiece } from "../types";
+import type { ArtPiece, ArtPieceInfo } from "../types";
+import isFavorite from "../utils/isFavorite";
 import ArtPiecePreview from "./ArtPiecePreview";
+import FavoriteButton from "./FavoriteButton";
 
 type ArtPiecesProps = {
   pieces: ArtPiece[];
+  artPiecesInfo: ArtPieceInfo[];
+  onToggleFavorite: (slug: string) => void;
 };
 
-export default function ArtPieces({ pieces }: ArtPiecesProps) {
+export default function ArtPieces({
+  pieces,
+  artPiecesInfo,
+  onToggleFavorite,
+}: ArtPiecesProps) {
   return (
     <>
       <h1>Gallery</h1>
       <ul className="art-list">
-        {pieces.map((piece) => (
-          <li key={piece.slug}>
-            <Link to={`/art-pieces/${piece.slug}`}>
-              <ArtPiecePreview
-                image={piece.imageSource}
-                title={piece.name}
-                artist={piece.artist}
+        {pieces.map((piece) => {
+          const isPieceFavorite = isFavorite(artPiecesInfo, piece.slug);
+          return (
+            <li key={piece.slug}>
+              <Link to={`/art-pieces/${piece.slug}`}>
+                <ArtPiecePreview
+                  image={piece.imageSource}
+                  title={piece.name}
+                  artist={piece.artist}
+                  isFavorite={isPieceFavorite}
+                />
+              </Link>
+              <FavoriteButton
+                isFavorite={isPieceFavorite}
+                onToggleFavorite={() => onToggleFavorite(piece.slug)}
               />
-            </Link>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </>
   );

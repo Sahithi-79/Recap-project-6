@@ -1,7 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 
-import type { ArtPiece } from "../types";
+import type { ArtPiece, ArtPieceInfo } from "../types";
 import ArtPieces from "./ArtPieces";
 
 const pieces: ArtPiece[] = [
@@ -31,10 +32,17 @@ const pieces: ArtPiece[] = [
   },
 ];
 
-function renderArtPieces() {
+function renderArtPieces(
+  artPiecesInfo: ArtPieceInfo[] = [],
+  onToggleFavorite = vi.fn()
+) {
   render(
     <MemoryRouter>
-      <ArtPieces pieces={pieces} />
+      <ArtPieces
+        pieces={pieces}
+        artPiecesInfo={artPiecesInfo}
+        onToggleFavorite={onToggleFavorite}
+      />
     </MemoryRouter>
   );
 }
@@ -66,4 +74,41 @@ test("links every art piece to its details page", () => {
       `/art-pieces/${piece.slug}`
     );
   });
+});
+
+test("displays a favorite button on every art piece and toggles the clicked piece", async () => {
+  const user = userEvent.setup();
+  const onToggleFavorite = vi.fn();
+  renderArtPieces([], onToggleFavorite);
+
+  const items = within(screen.getByRole("list")).getAllByRole("listitem");
+  for (const item of items) {
+    expect(
+      within(item).getByRole("button", { name: "Favorite" })
+    ).toBeInTheDocument();
+  }
+
+  await user.click(within(items[1]).getByRole("button", { name: "Favorite" }));
+
+  expect(onToggleFavorite).toHaveBeenCalledTimes(1);
+  expect(onToggleFavorite).toHaveBeenCalledWith("the-harvesters");
+});
+
+test("highlights only the favorite art pieces", () => {
+  renderArtPieces([{ slug: "the-harvesters", isFavorite: true }]);
+
+  const items = within(screen.getByRole("list")).getAllByRole("listitem");
+  const [wheatField, harvesters, greatWave] = items;
+
+  expect(within(harvesters).getByRole("article")).toHaveClass("is-favorite");
+  expect(
+    within(harvesters).getByRole("button", { name: "Favorite" })
+  ).toHaveAttribute("aria-pressed", "true");
+
+  for (const item of [wheatField, greatWave]) {
+    expect(within(item).getByRole("article")).not.toHaveClass("is-favorite");
+    expect(
+      within(item).getByRole("button", { name: "Favorite" })
+    ).toHaveAttribute("aria-pressed", "false");
+  }
 });
