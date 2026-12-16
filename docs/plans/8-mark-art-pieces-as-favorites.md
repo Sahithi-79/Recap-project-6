@@ -30,6 +30,7 @@ Tasks from the issue: create a new component for the favorite button; store the 
 - **Accessibility / visual indication**: `<button type="button" className="favorite-button" aria-pressed={isFavorite} aria-label="Favorite">`. `aria-pressed` drives both the CSS state and the tests.
 - **Highlight (AC 6)**: in addition to the filled heart, the piece's `<article>` gets an extra class `is-favorite` when it is a favorite, styled with a pink outline.
 - **Gallery placement**: a `<button>` must not sit inside a `<Link>`, so in `ArtPieces` the button is a sibling of the `Link` inside the `<li>`; `.art-list li` gets `position: relative` so the button sits on the image's corner.
+- **Details placement (positioning correction, added during implementation, confirmed with you)**: the existing CSS left the details image box full width and 14rem high (`.art-piece img`'s `height: 14rem` won over `.details img`'s `max-height: 32rem`), with the picture centred inside it by `object-fit: contain`. The button and the `is-favorite` outline therefore landed on the empty box, not the visible picture. Fix: in `ArtPieceDetails` the image and `FavoriteButton` are wrapped in `<div className="details-image">` (`position: relative; width: fit-content; max-width: 100%; margin: 0 auto`), and `.details img` becomes `width: auto; max-width: 100%; height: auto; max-height: 36rem` (no `object-fit`). The picture is at most 36rem high and stays centred; the image box now equals the visible picture.
 
 ## Tests
 
@@ -48,7 +49,7 @@ Tasks from the issue: create a new component for the favorite button; store the 
 | 4   | `App`: mark "The Harvesters" as favorite in the gallery, open its details page via the link → the details button is pressed (state shared across routes). | `src/App.test.tsx`                        |
 | 3,4 | `App` at `/` (`Math.random` mocked): clicking the spotlight button marks it; navigating to the Gallery shows that piece's button pressed.                 | `src/App.test.tsx`                        |
 
-Existing tests: only setup changes (same approach as #7) — pass the new required props (`isFavorite={false}`, `onToggleFavorite={vi.fn()}`, `artPiecesInfo={[]}`) in the existing renders of `Spotlight`, `ArtPieces`, `ArtPieceDetails`. No assertion is changed or removed. All existing tests must still pass.
+Existing tests: only setup changes (same approach as #7) — pass the new required props (`isFavorite={false}`, `onToggleFavorite={vi.fn()}`, `artPiecesInfo={[]}`) in the existing renders of `Spotlight`, `ArtPieces`, `ArtPieceDetails` and `ArtPiecePreview` (the last one added during implementation, confirmed with you). No assertion is changed or removed. All existing tests must still pass.
 
 ## Files to change
 
@@ -58,10 +59,10 @@ Existing tests: only setup changes (same approach as #7) — pass the new requir
 - **`src/components/ArtPiecePreview.tsx`**: new prop `isFavorite: boolean`; article class `art-piece` + `is-favorite` when true.
 - **`src/components/ArtPieces.tsx`**: new props `artPiecesInfo: ArtPieceInfo[]`, `onToggleFavorite: (slug: string) => void`; in each `<li>` render `Link > ArtPiecePreview` (with `isFavorite`) and, as sibling, `<FavoriteButton … onToggleFavorite={() => onToggleFavorite(piece.slug)} />`.
 - **`src/components/Spotlight.tsx`**: new props `isFavorite`, `onToggleFavorite: () => void`; `FavoriteButton` inside the article; `is-favorite` class.
-- **`src/components/ArtPieceDetails.tsx`**: new props `isFavorite`, `onToggleFavorite: () => void`; `FavoriteButton` inside the article; `is-favorite` class.
+- **`src/components/ArtPieceDetails.tsx`**: new props `isFavorite`, `onToggleFavorite: () => void`; `FavoriteButton` inside the article, wrapped together with the image in `<div className="details-image">` (see "Details placement"); `is-favorite` class.
 - **`src/components/ArtPieceDetailsPage.tsx`**: new props `artPiecesInfo`, `onToggleFavorite: (slug) => void`; passes `isFavorite(...)` and `() => onToggleFavorite(piece.slug)` down.
 - **`src/App.tsx`**: `const [artPiecesInfo, setArtPiecesInfo] = useState<ArtPieceInfo[]>([])`; `handleToggleFavorite(slug)` — if an entry exists, flip `isFavorite` immutably (`map`), else append `{ slug, isFavorite: true }`. Pass state/handler to the three routes.
-- **`src/styles.css`**: add `.art-list li { position: relative; }` and `.art-piece.is-favorite img { outline: 3px solid #d6336c; outline-offset: 2px; }`.
+- **`src/styles.css`**: add `.art-list li { position: relative; }` and `.art-piece.is-favorite img { outline: 3px solid #d6336c; outline-offset: 2px; }`; add `.details-image` and change `.details img` as described in "Details placement".
 - **Tests**: new `FavoriteButton.test.tsx`, `isFavorite.test.ts`; new tests plus setup updates in the files in the table above.
 
 ## Out of scope
