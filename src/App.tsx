@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router";
 import useSWR from "swr";
 
 import "./styles.css";
+import ArtPieceDetailsPage from "./components/ArtPieceDetailsPage";
 import ArtPieces from "./components/ArtPieces";
 import Navigation from "./components/Navigation";
 import Spotlight from "./components/Spotlight";
@@ -76,6 +77,10 @@ export default function App() {
           }
         />
         <Route path="/art-pieces" element={<ArtPieces pieces={data} />} />
+        <Route
+          path="/art-pieces/:slug"
+          element={<ArtPieceDetailsPage pieces={data} />}
+        />
         <Route path="*" element={<h1>Page not found</h1>} />
       </Routes>
     </Layout>

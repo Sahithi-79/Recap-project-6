@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+
 import type { ArtPiece } from "../types";
 import ArtPiecePreview from "./ArtPiecePreview";
 
@@ -12,11 +14,13 @@ export default function ArtPieces({ pieces }: ArtPiecesProps) {
       <ul className="art-list">
         {pieces.map((piece) => (
           <li key={piece.slug}>
-            <ArtPiecePreview
-              image={piece.imageSource}
-              title={piece.name}
-              artist={piece.artist}
-            />
+            <Link to={`/art-pieces/${piece.slug}`}>
+              <ArtPiecePreview
+                image={piece.imageSource}
+                title={piece.name}
+                artist={piece.artist}
+              />
+            </Link>
           </li>
         ))}
       </ul>
