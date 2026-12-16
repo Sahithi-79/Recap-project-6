@@ -180,6 +180,74 @@ test("keeps the same spotlight art piece for the whole session", async () => {
   ).not.toBeInTheDocument();
 });
 
+test.each(["/", "/art-pieces", "/does-not-exist"])(
+  "displays the navigation once with both links on the route %s",
+  async (path) => {
+    stubFetchSuccess();
+
+    renderApp(path);
+
+    await waitFor(() =>
+      expect(screen.queryByText(/loading/i)).not.toBeInTheDocument()
+    );
+    const navigations = screen.getAllByRole("navigation");
+    expect(navigations).toHaveLength(1);
+    expect(
+      within(navigations[0]).getByRole("link", { name: "Spotlight" })
+    ).toBeInTheDocument();
+    expect(
+      within(navigations[0]).getByRole("link", { name: "Gallery" })
+    ).toBeInTheDocument();
+  }
+);
+
+test('shows the Spotlight page when clicking the "Spotlight" link', async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+
+  renderApp("/art-pieces");
+
+  await screen.findByRole("heading", { name: "Gallery" });
+  await user.click(screen.getByRole("link", { name: "Spotlight" }));
+
+  expect(
+    await screen.findByRole("heading", { name: "Spotlight" })
+  ).toBeInTheDocument();
+  expect(screen.queryByRole("list")).not.toBeInTheDocument();
+});
+
+test('shows the Gallery page when clicking the "Gallery" link', async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+
+  renderApp("/");
+
+  await screen.findByRole("heading", { name: "Spotlight" });
+  await user.click(screen.getByRole("link", { name: "Gallery" }));
+
+  expect(
+    await screen.findByRole("heading", { name: "Gallery" })
+  ).toBeInTheDocument();
+  const list = screen.getByRole("list");
+  expect(within(list).getAllByRole("listitem")).toHaveLength(pieces.length);
+});
+
+test("highlights the link of the current page after navigating", async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+
+  renderApp("/");
+
+  await screen.findByRole("heading", { name: "Spotlight" });
+  await user.click(screen.getByRole("link", { name: "Gallery" }));
+  await screen.findByRole("heading", { name: "Gallery" });
+
+  expect(screen.getByRole("link", { name: "Gallery" })).toHaveClass("active");
+  expect(screen.getByRole("link", { name: "Spotlight" })).not.toHaveClass(
+    "active"
+  );
+});
+
 test("fetches the art pieces once from the API", async () => {
   const fetchMock = stubFetchSuccess();
 

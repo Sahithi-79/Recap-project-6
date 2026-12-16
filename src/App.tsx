@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Route, Routes } from "react-router";
 import useSWR from "swr";
 
 import "./styles.css";
 import ArtPieces from "./components/ArtPieces";
+import Navigation from "./components/Navigation";
 import Spotlight from "./components/Spotlight";
 import type { ArtPiece } from "./types";
 import getRandomArtPiece from "./utils/getRandomArtPiece";
@@ -19,23 +20,36 @@ async function fetcher(url: string): Promise<ArtPiece[]> {
   return data;
 }
 
+type LayoutProps = {
+  children: ReactNode;
+};
+
+function Layout({ children }: LayoutProps) {
+  return (
+    <>
+      <main>{children}</main>
+      <Navigation />
+    </>
+  );
+}
+
 export default function App() {
   const { data, error, isLoading } = useSWR<ArtPiece[]>(API_URL, fetcher);
   const [spotlightSlug, setSpotlightSlug] = useState<string>();
 
   if (isLoading) {
     return (
-      <main>
+      <Layout>
         <p>Loading art pieces…</p>
-      </main>
+      </Layout>
     );
   }
 
   if (error || !data) {
     return (
-      <main>
+      <Layout>
         <p>Failed to load art pieces.</p>
-      </main>
+      </Layout>
     );
   }
 
@@ -47,7 +61,7 @@ export default function App() {
   const spotlightPiece = data.find((piece) => piece.slug === spotlightSlug);
 
   return (
-    <main>
+    <Layout>
       <Routes>
         <Route
           path="/"
@@ -63,6 +77,6 @@ export default function App() {
         />
         <Route path="/art-pieces" element={<ArtPieces pieces={data} />} />
       </Routes>
-    </main>
+    </Layout>
   );
 }
