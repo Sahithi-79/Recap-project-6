@@ -45,8 +45,10 @@ export default function ArtPieceDetails({
       <p>{artist}</p>
       <p>Year: {year}</p>
       <p>Genre: {genre}</p>
-      <Comments comments={comments} />
-      <CommentForm onSubmitComment={onSubmitComment} />
+      <div className="comments-panel">
+        <Comments comments={comments} />
+        <CommentForm onSubmitComment={onSubmitComment} />
+      </div>
       <Link to="/art-pieces">← Back to gallery</Link>
     </article>
   );

@@ -127,16 +127,33 @@ nav a.active {
   border: 1px solid #0003;
 }
 
+.comments-panel {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 40rem;
+  margin: 2rem 0;
+  padding: 2rem;
+  background: white;
+  border-radius: 1rem;
+}
+
+.comments-panel h2 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
 .comments {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .comments li {
-  padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
   background-color: #f3f3f3;
 }
 
@@ -153,5 +170,51 @@ nav a.active {
 .comment-form {
   display: grid;
   gap: 0.5rem;
-  max-width: 24rem;
+}
+
+.comment-form label {
+  font-weight: 600;
+}
+
+.comment-form textarea {
+  width: 100%;
+  min-height: 8rem;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 0.5rem;
+  resize: vertical;
+}
+
+.comment-form textarea::placeholder {
+  color: #666;
+  opacity: 1;
+}
+
+.comment-form textarea:focus-visible {
+  border-color: #111;
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+.comment-form button {
+  justify-self: start;
+  padding: 0.75rem 1.5rem;
+  font: inherit;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  background: #111;
+  border: none;
+  border-radius: 0.5rem;
+}
+
+.comment-form button:hover {
+  background: #333;
+}
+
+.comment-form button:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
 }
