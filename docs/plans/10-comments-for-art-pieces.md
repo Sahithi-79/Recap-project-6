@@ -31,7 +31,7 @@ Tasks from the issue: create a `Comments` and a `CommentForm` component; type th
 - **Empty state**: with no comments, the section shows the heading "Comments" and `<p>No comments yet.</p>` instead of an empty list.
 - **Empty / whitespace comments**: the field has `required`, and `CommentForm` trims the text and does not call `onSubmitComment` when it is empty. The stored text is trimmed.
 - **Section**: `<section aria-labelledby="comments-heading">` with `<h2 id="comments-heading">Comments</h2>`, so it is a region named "Comments". Each comment is an `<li>` with `<p>{text}</p>` and `<time dateTime={date}>{new Date(date).toLocaleString()}</time>`.
-- **Form**: `<form className="comment-form">` with a labeled `<textarea name="comment">` ("Add a comment") and a submit button "Send". Uncontrolled; read via `FormData`, then `form.reset()` after a successful submit.
+- **Form**: `<form className="comment-form">` with a labeled `<textarea name="comment">` ("Add a comment") and a submit button "Submit". Controlled: the text lives in `useState` and is set to `""` after a successful submit. (Changed from an uncontrolled `form.reset()` during implementation, confirmed with you: user-event keeps the old text after a jsdom reset.)
 - **Dates**: created in `App` with `new Date().toISOString()` (CLAUDE.md: ISO strings).
 - **State update** `handleAddComment(slug, text)`: if no entry for `slug`, append `{ slug, isFavorite: false, comments: [comment] }`; otherwise append the comment to that entry only (immutable `map`). `handleToggleFavorite` creates new entries with `comments: []`.
 - Order: comments are shown in the order they were added (oldest first).
@@ -45,12 +45,12 @@ Tasks from the issue: create a `Comments` and a `CommentForm` component; type th
 | 1   | `ArtPieceDetails` renders the "Comments" region with the given comments.                                                                                                                                                        | `src/components/ArtPieceDetails.test.tsx` |
 | 2   | `Comments` shows each comment's text.                                                                                                                                                                                           | `src/components/Comments.test.tsx`        |
 | 3   | `Comments` shows `new Date(date).toLocaleString()` for a fixed ISO date, in a `<time>` with `dateTime` equal to the ISO string.                                                                                                 | `src/components/Comments.test.tsx`        |
-| 4   | `CommentForm` renders a textbox "Add a comment" and a button "Send".                                                                                                                                                            | `src/components/CommentForm.test.tsx`     |
+| 4   | `CommentForm` renders a textbox "Add a comment" and a button "Submit".                                                                                                                                                          | `src/components/CommentForm.test.tsx`     |
 | 4   | `ArtPieceDetails` renders the comment form.                                                                                                                                                                                     | `src/components/ArtPieceDetails.test.tsx` |
-| 5   | `CommentForm`: typing "Lovely colors" and clicking "Send" calls `onSubmitComment("Lovely colors")` once and clears the field.                                                                                                   | `src/components/CommentForm.test.tsx`     |
+| 5   | `CommentForm`: typing "Lovely colors" and clicking "Submit" calls `onSubmitComment("Lovely colors")` once and clears the field.                                                                                                 | `src/components/CommentForm.test.tsx`     |
 | 5   | `App` on `/art-pieces/the-harvesters`: submit a comment → it appears in the Comments list with a date; navigate to `/art-pieces/wheat-field-with-cypresses` → "No comments yet."; back to The Harvesters → comment still there. | `src/App.test.tsx`                        |
 | 5   | `App`: favoriting a piece after commenting keeps its comments (and commenting keeps its favorite status).                                                                                                                       | `src/App.test.tsx`                        |
-| 6   | `CommentForm`: clicking "Send" with an empty field does not call `onSubmitComment`.                                                                                                                                             | `src/components/CommentForm.test.tsx`     |
+| 6   | `CommentForm`: clicking "Submit" with an empty field does not call `onSubmitComment`.                                                                                                                                           | `src/components/CommentForm.test.tsx`     |
 | 6   | `CommentForm`: submitting only spaces does not call `onSubmitComment`; the textbox is `required`.                                                                                                                               | `src/components/CommentForm.test.tsx`     |
 | 6   | `CommentForm`: " Nice " is submitted as "Nice".                                                                                                                                                                                 | `src/components/CommentForm.test.tsx`     |
 
@@ -78,7 +78,7 @@ Existing tests: only setup changes, no assertion is changed or removed:
 ## Verification
 
 1. `npm run check`, `npm run lint`, `npm run test:run`, `npm run format:check`, `npm run build` all pass.
-2. `npm run dev`, open `http://localhost:3000/art-pieces`, open a piece: "Comments" with "No comments yet." and the form; "Send" with empty or spaces-only text adds nothing; a real comment appears with text and local date/time and the field clears; another piece shows no comments; going back shows the comment again; favoriting still works.
+2. `npm run dev`, open `http://localhost:3000/art-pieces`, open a piece: "Comments" with "No comments yet." and the form; "Submit" with empty or spaces-only text adds nothing; a real comment appears with text and local date/time and the field clears; another piece shows no comments; going back shows the comment again; favoriting still works.
 
 ## Open questions
 
