@@ -1,10 +1,17 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useNavigate } from "react-router";
 import { SWRConfig } from "swr";
 
 import App from "./App";
 import type { ArtPiece } from "./types";
+import { ART_PIECES_INFO_KEY } from "./utils/artPiecesInfoStorage";
 
 const API_URL = "https://example-apis.vercel.app/api/art";
 
@@ -597,4 +604,80 @@ test("displays the color palette of the art piece on its details page", async ()
   expect(
     within(palette).queryByRole("listitem", { name: pieces[0].colors[0] })
   ).not.toBeInTheDocument();
+});
+
+test("keeps favorites and comments after a reload", async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+
+  renderApp("/art-pieces/the-harvesters");
+  await user.click(await screen.findByRole("button", { name: "Favorite" }));
+  await addComment(user, "Lovely colors");
+
+  // A reload: the app starts again from scratch.
+  cleanup();
+  renderApp("/art-pieces/the-harvesters");
+
+  expect(
+    await screen.findByRole("button", { name: "Favorite" })
+  ).toHaveAttribute("aria-pressed", "true");
+  const comments = screen.getByRole("region", { name: "Comments" });
+  expect(within(comments).getByText("Lovely colors")).toBeInTheDocument();
+});
+
+test("starts with the favorites saved in the local storage", async () => {
+  localStorage.setItem(
+    ART_PIECES_INFO_KEY,
+    JSON.stringify([{ slug: "the-harvesters", isFavorite: true, comments: [] }])
+  );
+  stubFetchSuccess();
+
+  renderApp("/favorites");
+
+  const items = within(await screen.findByRole("list")).getAllByRole(
+    "listitem"
+  );
+  expect(items).toHaveLength(1);
+  expect(
+    within(items[0]).getByRole("heading", { name: "The Harvesters" })
+  ).toBeInTheDocument();
+});
+
+test("works without any data in the local storage", async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+
+  renderApp("/art-pieces");
+
+  const items = within(await screen.findByRole("list")).getAllByRole(
+    "listitem"
+  );
+  expect(items).toHaveLength(pieces.length);
+  screen
+    .getAllByRole("button", { name: "Favorite" })
+    .forEach((button) =>
+      expect(button).toHaveAttribute("aria-pressed", "false")
+    );
+
+  await user.click(screen.getByRole("link", { name: "Favorites" }));
+  expect(await screen.findByText("No favorites yet.")).toBeInTheDocument();
+});
+
+test("works with unreadable data in the local storage and replaces it on the next change", async () => {
+  const user = userEvent.setup();
+  localStorage.setItem(ART_PIECES_INFO_KEY, "not json");
+  stubFetchSuccess();
+
+  renderApp("/art-pieces");
+
+  const items = within(await screen.findByRole("list")).getAllByRole(
+    "listitem"
+  );
+  expect(items).toHaveLength(pieces.length);
+
+  await user.click(within(items[1]).getByRole("button", { name: "Favorite" }));
+
+  expect(JSON.parse(String(localStorage.getItem(ART_PIECES_INFO_KEY)))).toEqual(
+    [{ slug: "the-harvesters", isFavorite: true, comments: [] }]
+  );
 });

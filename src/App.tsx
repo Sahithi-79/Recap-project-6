@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Route, Routes } from "react-router";
 import useSWR from "swr";
 
@@ -9,6 +9,10 @@ import FavoritesPage from "./components/FavoritesPage";
 import Navigation from "./components/Navigation";
 import Spotlight from "./components/Spotlight";
 import type { ArtPiece, ArtPieceInfo } from "./types";
+import {
+  loadArtPiecesInfo,
+  saveArtPiecesInfo,
+} from "./utils/artPiecesInfoStorage";
 import getRandomArtPiece from "./utils/getRandomArtPiece";
 import isFavorite from "./utils/isFavorite";
 
@@ -39,7 +43,12 @@ function Layout({ children }: LayoutProps) {
 export default function App() {
   const { data, error, isLoading } = useSWR<ArtPiece[]>(API_URL, fetcher);
   const [spotlightSlug, setSpotlightSlug] = useState<string>();
-  const [artPiecesInfo, setArtPiecesInfo] = useState<ArtPieceInfo[]>([]);
+  const [artPiecesInfo, setArtPiecesInfo] =
+    useState<ArtPieceInfo[]>(loadArtPiecesInfo);
+
+  useEffect(() => {
+    saveArtPiecesInfo(artPiecesInfo);
+  }, [artPiecesInfo]);
 
   function handleToggleFavorite(slug: string) {
     setArtPiecesInfo((currentInfo) => {
