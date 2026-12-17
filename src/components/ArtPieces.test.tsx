@@ -128,3 +128,12 @@ test("highlights only the favorite art pieces", () => {
     ).toHaveAttribute("aria-pressed", "false");
   }
 });
+
+test("displays the artist of every art piece in its own list item", () => {
+  renderArtPieces();
+
+  const items = within(screen.getByRole("list")).getAllByRole("listitem");
+  pieces.forEach((piece, index) => {
+    expect(within(items[index]).getByText(piece.artist)).toBeInTheDocument();
+  });
+});
