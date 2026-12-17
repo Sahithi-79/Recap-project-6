@@ -11,6 +11,8 @@ const comments: ArtPieceComment[] = [
   { text: "The light is amazing", date: "2026-12-02T18:45:00.000Z" },
 ];
 
+const colors = ["#3C3A1E", "#C8A84B", "#7B7A4A"];
+
 let styleElement: HTMLStyleElement;
 
 beforeEach(() => {
@@ -32,6 +34,7 @@ function renderDetails() {
         artist="Pieter Bruegel the Elder"
         year="1565"
         genre="Genre Painting"
+        colors={colors}
         isFavorite={false}
         onToggleFavorite={vi.fn()}
         comments={comments}
@@ -283,4 +286,19 @@ test("uses consistent spacing and typography within the comment section", () => 
   expect(button.closest("form")).toHaveStyle({ gap: "0.5rem" });
   expect(getDeclaredValue(textField, "font")).toBe("inherit");
   expect(getDeclaredValue(button, "font")).toBe("inherit");
+});
+
+test("displays the color palette as a row of colored circles", () => {
+  renderDetails();
+
+  const palette = screen.getByRole("list", { name: "Color palette" });
+  expect(getComputedStyle(palette).display).toBe("flex");
+  colors.forEach((color) => {
+    const style = getComputedStyle(
+      within(palette).getByRole("listitem", { name: color })
+    );
+    expect(style.width).toBe("2.5rem");
+    expect(style.height).toBe("2.5rem");
+    expect(style.borderRadius).toBe("50%");
+  });
 });
