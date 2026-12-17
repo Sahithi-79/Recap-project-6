@@ -1,5 +1,8 @@
 import { Link } from "react-router";
 
+import type { ArtPieceComment } from "../types";
+import CommentForm from "./CommentForm";
+import Comments from "./Comments";
 import FavoriteButton from "./FavoriteButton";
 
 type ArtPieceDetailsProps = {
@@ -10,6 +13,8 @@ type ArtPieceDetailsProps = {
   genre: string;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  comments: ArtPieceComment[];
+  onSubmitComment: (text: string) => void;
 };
 
 export default function ArtPieceDetails({
@@ -20,6 +25,8 @@ export default function ArtPieceDetails({
   genre,
   isFavorite,
   onToggleFavorite,
+  comments,
+  onSubmitComment,
 }: ArtPieceDetailsProps) {
   return (
     <article
@@ -38,6 +45,8 @@ export default function ArtPieceDetails({
       <p>{artist}</p>
       <p>Year: {year}</p>
       <p>Genre: {genre}</p>
+      <Comments comments={comments} />
+      <CommentForm onSubmitComment={onSubmitComment} />
       <Link to="/art-pieces">← Back to gallery</Link>
     </article>
   );

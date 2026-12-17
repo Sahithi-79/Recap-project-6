@@ -502,3 +502,77 @@ test("marks the spotlight art piece as favorite and keeps it in the gallery", as
     within(items[0]).getByRole("button", { name: "Favorite" })
   ).toHaveAttribute("aria-pressed", "false");
 });
+
+type User = ReturnType<typeof userEvent.setup>;
+
+async function addComment(user: User, text: string) {
+  await user.type(
+    await screen.findByRole("textbox", { name: "Add a comment" }),
+    text
+  );
+  await user.click(screen.getByRole("button", { name: "Submit" }));
+}
+
+async function openFromGallery(user: User, name: string) {
+  await user.click(screen.getByRole("link", { name: /back to gallery/i }));
+  const items = within(await screen.findByRole("list")).getAllByRole(
+    "listitem"
+  );
+  const item = items.find((listItem) =>
+    within(listItem).queryByRole("heading", { name })
+  );
+  if (!item) throw new Error(`No gallery item named ${name}`);
+  await user.click(within(item).getByRole("link"));
+  await screen.findByRole("heading", { level: 1, name });
+}
+
+test("adds a submitted comment to this art piece only", async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+
+  renderApp("/art-pieces/the-harvesters");
+
+  await addComment(user, "Lovely colors");
+
+  const comments = screen.getByRole("region", { name: "Comments" });
+  const items = within(comments).getAllByRole("listitem");
+  expect(items).toHaveLength(1);
+  expect(within(items[0]).getByText("Lovely colors")).toBeInTheDocument();
+  const time = items[0].querySelector("time");
+  expect(time).toHaveAttribute(
+    "dateTime",
+    expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/)
+  );
+
+  await openFromGallery(user, "Wheat Field with Cypresses");
+  expect(screen.getByText("No comments yet.")).toBeInTheDocument();
+  expect(screen.queryByText("Lovely colors")).not.toBeInTheDocument();
+
+  await openFromGallery(user, "The Harvesters");
+  expect(screen.getByText("Lovely colors")).toBeInTheDocument();
+});
+
+test("keeps comments and favorite status of an art piece together", async () => {
+  const user = userEvent.setup();
+  stubFetchSuccess();
+
+  renderApp("/art-pieces/the-harvesters");
+
+  await user.click(await screen.findByRole("button", { name: "Favorite" }));
+  await addComment(user, "First comment");
+  await addComment(user, "Second comment");
+
+  const favoriteButton = screen.getByRole("button", { name: "Favorite" });
+  expect(favoriteButton).toHaveAttribute("aria-pressed", "true");
+
+  await user.click(favoriteButton);
+
+  expect(favoriteButton).toHaveAttribute("aria-pressed", "false");
+  const items = within(
+    screen.getByRole("region", { name: "Comments" })
+  ).getAllByRole("listitem");
+  expect(items.map((item) => item.querySelector("p")?.textContent)).toEqual([
+    "First comment",
+    "Second comment",
+  ]);
+});

@@ -2,8 +2,8 @@ import type { ArtPieceInfo } from "../types";
 import isFavorite from "./isFavorite";
 
 const artPiecesInfo: ArtPieceInfo[] = [
-  { slug: "the-harvesters", isFavorite: true },
-  { slug: "wheat-field-with-cypresses", isFavorite: false },
+  { slug: "the-harvesters", isFavorite: true, comments: [] },
+  { slug: "wheat-field-with-cypresses", isFavorite: false, comments: [] },
 ];
 
 test("returns false for a slug without info", () => {
