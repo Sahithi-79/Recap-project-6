@@ -108,7 +108,7 @@ test("displays a favorite button on every art piece and toggles the clicked piec
 });
 
 test("highlights only the favorite art pieces", () => {
-  renderArtPieces([{ slug: "the-harvesters", isFavorite: true }]);
+  renderArtPieces([{ slug: "the-harvesters", isFavorite: true, comments: [] }]);
 
   const items = within(screen.getByRole("list")).getAllByRole("listitem");
   const [wheatField, harvesters, greatWave] = items;

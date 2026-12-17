@@ -33,9 +33,9 @@ const pieces: ArtPiece[] = [
 ];
 
 const favoritesInfo: ArtPieceInfo[] = [
-  { slug: "wheat-field-with-cypresses", isFavorite: true },
-  { slug: "the-harvesters", isFavorite: false },
-  { slug: "the-great-wave", isFavorite: true },
+  { slug: "wheat-field-with-cypresses", isFavorite: true, comments: [] },
+  { slug: "the-harvesters", isFavorite: false, comments: [] },
+  { slug: "the-great-wave", isFavorite: true, comments: [] },
 ];
 
 const favoritePieces = [pieces[0], pieces[2]];
@@ -105,7 +105,10 @@ test("displays an active favorite button on each art piece that toggles it", asy
 
 test.each([
   ["no art piece info", []],
-  ["only non-favorite info", [{ slug: "the-harvesters", isFavorite: false }]],
+  [
+    "only non-favorite info",
+    [{ slug: "the-harvesters", isFavorite: false, comments: [] }],
+  ],
 ])(
   'displays "No favorites yet." and no list with %s',
   (_description, artPiecesInfo: ArtPieceInfo[]) => {
