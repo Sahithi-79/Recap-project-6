@@ -44,10 +44,27 @@ export default function App() {
   function handleToggleFavorite(slug: string) {
     setArtPiecesInfo((currentInfo) => {
       if (!currentInfo.some((info) => info.slug === slug)) {
-        return [...currentInfo, { slug, isFavorite: true }];
+        return [...currentInfo, { slug, isFavorite: true, comments: [] }];
       }
       return currentInfo.map((info) =>
         info.slug === slug ? { ...info, isFavorite: !info.isFavorite } : info
+      );
+    });
+  }
+
+  function handleAddComment(slug: string, text: string) {
+    const comment = { text, date: new Date().toISOString() };
+    setArtPiecesInfo((currentInfo) => {
+      if (!currentInfo.some((info) => info.slug === slug)) {
+        return [
+          ...currentInfo,
+          { slug, isFavorite: false, comments: [comment] },
+        ];
+      }
+      return currentInfo.map((info) =>
+        info.slug === slug
+          ? { ...info, comments: [...info.comments, comment] }
+          : info
       );
     });
   }
@@ -112,6 +129,7 @@ export default function App() {
               pieces={data}
               artPiecesInfo={artPiecesInfo}
               onToggleFavorite={handleToggleFavorite}
+              onAddComment={handleAddComment}
             />
           }
         />

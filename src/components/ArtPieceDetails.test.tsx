@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 
+import type { ArtPieceComment } from "../types";
 import ArtPieceDetails from "./ArtPieceDetails";
 
 const piece = {
@@ -12,7 +13,11 @@ const piece = {
   genre: "Genre Painting",
 };
 
-function renderDetails(isFavorite = false, onToggleFavorite = vi.fn()) {
+function renderDetails(
+  isFavorite = false,
+  onToggleFavorite = vi.fn(),
+  comments: ArtPieceComment[] = []
+) {
   render(
     <MemoryRouter>
       <ArtPieceDetails
@@ -23,6 +28,8 @@ function renderDetails(isFavorite = false, onToggleFavorite = vi.fn()) {
         genre={piece.genre}
         isFavorite={isFavorite}
         onToggleFavorite={onToggleFavorite}
+        comments={comments}
+        onSubmitComment={vi.fn()}
       />
     </MemoryRouter>
   );
@@ -95,4 +102,22 @@ test("does not highlight a non-favorite art piece", () => {
   renderDetails(false);
 
   expect(screen.getByRole("article")).not.toHaveClass("is-favorite");
+});
+
+test('displays a "Comments" section with the comments of the art piece', () => {
+  renderDetails(false, vi.fn(), [
+    { text: "Lovely colors", date: "2026-12-01T09:30:00.000Z" },
+  ]);
+
+  const section = screen.getByRole("region", { name: "Comments" });
+  expect(within(section).getAllByRole("listitem")).toHaveLength(1);
+});
+
+test("displays the comment form", () => {
+  renderDetails();
+
+  expect(
+    screen.getByRole("textbox", { name: "Add a comment" })
+  ).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Submit" })).toBeInTheDocument();
 });

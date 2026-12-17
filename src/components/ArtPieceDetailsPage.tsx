@@ -8,12 +8,14 @@ type ArtPieceDetailsPageProps = {
   pieces: ArtPiece[];
   artPiecesInfo: ArtPieceInfo[];
   onToggleFavorite: (slug: string) => void;
+  onAddComment: (slug: string, text: string) => void;
 };
 
 export default function ArtPieceDetailsPage({
   pieces,
   artPiecesInfo,
   onToggleFavorite,
+  onAddComment,
 }: ArtPieceDetailsPageProps) {
   const { slug } = useParams();
   const piece = pieces.find((artPiece) => artPiece.slug === slug);
@@ -31,6 +33,10 @@ export default function ArtPieceDetailsPage({
       genre={piece.genre}
       isFavorite={isFavorite(artPiecesInfo, piece.slug)}
       onToggleFavorite={() => onToggleFavorite(piece.slug)}
+      comments={
+        artPiecesInfo.find((info) => info.slug === piece.slug)?.comments ?? []
+      }
+      onSubmitComment={(text) => onAddComment(piece.slug, text)}
     />
   );
 }
