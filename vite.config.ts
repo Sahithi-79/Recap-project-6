@@ -15,6 +15,8 @@ export default defineConfig({
     // the starter has no tests yet
     passWithNoTests: true,
     include: ["src/**/*.test.{ts,tsx}"],
+    // process styles.css so style tests can load it with `?raw`
+    css: { include: [/styles\.css/] },
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],
