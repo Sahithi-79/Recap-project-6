@@ -64,13 +64,14 @@ All new tests go in **`src/styles.test.tsx`** (new, next to `styles.css`). It im
 - **`src/components/ArtPieceDetails.tsx`**: the `comments-panel` wrapper `div` (markup only, no new props).
 - **`src/styles.css`**: the comment-block changes listed under Design.
 - **`src/styles.test.tsx`** (new): the tests above.
+- **`vite.config.ts`**: `css: { include: [/styles\.css/] }` in the `test` block. (Added during implementation, confirmed with you: Vitest skips CSS by default, so `styles.css?raw` returned an empty string. The pattern has no `$` because the module id ends in `?raw`.)
 
 ## Out of scope
 
 - Any change to the behaviour, props or markup of `Comments`, `CommentForm` or other components, and any change to existing tests.
 - Styling other pages or parts of the details view (image, favorite button, back link), the navigation or the colour palette (#11).
 - Dark mode, design tokens / CSS custom properties, new fonts, animations, responsive redesign.
-- New dependencies or config changes.
+- New dependencies, and config changes other than the Vitest `css.include` above.
 
 ## Verification
 
