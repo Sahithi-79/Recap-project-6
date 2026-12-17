@@ -55,3 +55,21 @@ test("highlights a favorite spotlight art piece", () => {
     "true"
   );
 });
+
+test('displays the heading "Spotlight"', () => {
+  renderSpotlight();
+
+  expect(
+    screen.getByRole("heading", { level: 1, name: "Spotlight" })
+  ).toBeInTheDocument();
+});
+
+test("does not highlight a non-favorite spotlight art piece", () => {
+  renderSpotlight(false);
+
+  expect(screen.getByRole("article")).not.toHaveClass("is-favorite");
+  expect(screen.getByRole("button", { name: "Favorite" })).toHaveAttribute(
+    "aria-pressed",
+    "false"
+  );
+});
