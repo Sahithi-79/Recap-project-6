@@ -31,6 +31,7 @@ export default function ArtPieceDetailsPage({
       artist={piece.artist}
       year={piece.year}
       genre={piece.genre}
+      colors={piece.colors}
       isFavorite={isFavorite(artPiecesInfo, piece.slug)}
       onToggleFavorite={() => onToggleFavorite(piece.slug)}
       comments={

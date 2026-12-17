@@ -11,6 +11,7 @@ const piece = {
   artist: "Pieter Bruegel the Elder",
   year: "1565",
   genre: "Genre Painting",
+  colors: ["#3C3A1E", "#C8A84B", "#7B7A4A"],
 };
 
 function renderDetails(
@@ -26,6 +27,7 @@ function renderDetails(
         artist={piece.artist}
         year={piece.year}
         genre={piece.genre}
+        colors={piece.colors}
         isFavorite={isFavorite}
         onToggleFavorite={onToggleFavorite}
         comments={comments}
@@ -120,4 +122,15 @@ test("displays the comment form", () => {
     screen.getByRole("textbox", { name: "Add a comment" })
   ).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Submit" })).toBeInTheDocument();
+});
+
+test('displays the "Color palette" list with all colors of the art piece', () => {
+  renderDetails();
+
+  const palette = screen.getByRole("list", { name: "Color palette" });
+  expect(
+    within(palette)
+      .getAllByRole("listitem")
+      .map((item) => item.getAttribute("aria-label"))
+  ).toEqual(piece.colors);
 });

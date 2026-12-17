@@ -13,6 +13,7 @@ const pieces: ArtPiece[] = [
     imageSource: "https://example.com/wheat-field.jpg",
     year: "1889",
     genre: "Landscape Painting",
+    colors: ["#37412E", "#8D7332", "#838665", "#718F98", "#9DA59E"],
   },
   {
     slug: "the-harvesters",
@@ -21,6 +22,7 @@ const pieces: ArtPiece[] = [
     imageSource: "https://example.com/the-harvesters.jpg",
     year: "1565",
     genre: "Genre Painting",
+    colors: ["#3C3A1E", "#C8A84B", "#7B7A4A", "#A39A6B", "#5E6B73"],
   },
   {
     slug: "the-great-wave",
@@ -29,6 +31,7 @@ const pieces: ArtPiece[] = [
     imageSource: "https://example.com/the-great-wave.jpg",
     year: "1831",
     genre: "Ukiyo-e",
+    colors: ["#1F3446", "#D9D3C1", "#6D8A9C", "#2E5A78", "#B7AE95"],
   },
 ];
 

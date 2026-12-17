@@ -16,6 +16,7 @@ const pieces: ArtPiece[] = [
     imageSource: "https://example.com/wheat-field.jpg",
     year: "1889",
     genre: "Landscape Painting",
+    colors: ["#37412E", "#8D7332", "#838665", "#718F98", "#9DA59E"],
   },
   {
     slug: "the-harvesters",
@@ -24,6 +25,7 @@ const pieces: ArtPiece[] = [
     imageSource: "https://example.com/the-harvesters.jpg",
     year: "1565",
     genre: "Genre Painting",
+    colors: ["#3C3A1E", "#C8A84B", "#7B7A4A", "#A39A6B", "#5E6B73"],
   },
 ];
 
@@ -380,7 +382,9 @@ test("displays the details of an art piece on the route /art-pieces/:slug", asyn
   expect(
     screen.queryByRole("heading", { name: "Wheat Field with Cypresses" })
   ).not.toBeInTheDocument();
-  expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  expect(screen.getAllByRole("list")).toEqual([
+    screen.getByRole("list", { name: "Color palette" }),
+  ]);
 });
 
 test("shows the details page when clicking an art piece in the gallery", async () => {
@@ -399,7 +403,9 @@ test("shows the details page when clicking an art piece in the gallery", async (
   ).toBeInTheDocument();
   expect(screen.getByText(/1565/)).toBeInTheDocument();
   expect(screen.getByText(/Genre Painting/)).toBeInTheDocument();
-  expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  expect(screen.getAllByRole("list")).toEqual([
+    screen.getByRole("list", { name: "Color palette" }),
+  ]);
 });
 
 test('shows the gallery when clicking "Back to gallery" on the details page', async () => {
@@ -575,4 +581,20 @@ test("keeps comments and favorite status of an art piece together", async () => 
     "First comment",
     "Second comment",
   ]);
+});
+
+test("displays the color palette of the art piece on its details page", async () => {
+  stubFetchSuccess();
+
+  renderApp("/art-pieces/the-harvesters");
+
+  const palette = await screen.findByRole("list", { name: "Color palette" });
+  expect(
+    within(palette)
+      .getAllByRole("listitem")
+      .map((item) => item.getAttribute("aria-label"))
+  ).toEqual(pieces[1].colors);
+  expect(
+    within(palette).queryByRole("listitem", { name: pieces[0].colors[0] })
+  ).not.toBeInTheDocument();
 });
