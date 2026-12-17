@@ -10,7 +10,7 @@ import { MemoryRouter, useNavigate } from "react-router";
 import { SWRConfig } from "swr";
 
 import App from "./App";
-import type { ArtPiece } from "./types";
+import type { ArtPiece, ArtPieceInfo } from "./types";
 import { ART_PIECES_INFO_KEY } from "./utils/artPiecesInfoStorage";
 
 const API_URL = "https://example-apis.vercel.app/api/art";
@@ -680,4 +680,43 @@ test("works with unreadable data in the local storage and replaces it on the nex
   expect(JSON.parse(String(localStorage.getItem(ART_PIECES_INFO_KEY)))).toEqual(
     [{ slug: "the-harvesters", isFavorite: true, comments: [] }]
   );
+});
+
+test("adding a comment to one art piece leaves the saved info of the others unchanged", async () => {
+  const user = userEvent.setup();
+  const harvestersInfo = {
+    slug: "the-harvesters",
+    isFavorite: true,
+    comments: [{ text: "Golden light", date: "2026-12-01T09:30:00.000Z" }],
+  };
+  localStorage.setItem(
+    ART_PIECES_INFO_KEY,
+    JSON.stringify([
+      harvestersInfo,
+      { slug: "wheat-field-with-cypresses", isFavorite: false, comments: [] },
+    ])
+  );
+  stubFetchSuccess();
+
+  renderApp("/art-pieces/wheat-field-with-cypresses");
+  await addComment(user, "So much movement");
+
+  const saved: ArtPieceInfo[] = JSON.parse(
+    String(localStorage.getItem(ART_PIECES_INFO_KEY))
+  );
+  expect(saved[0]).toEqual(harvestersInfo);
+  expect(saved[1].comments.map((comment) => comment.text)).toEqual([
+    "So much movement",
+  ]);
+
+  await openFromGallery(user, "The Harvesters");
+  expect(screen.getByRole("button", { name: "Favorite" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  const comments = screen.getByRole("region", { name: "Comments" });
+  expect(within(comments).getByText("Golden light")).toBeInTheDocument();
+  expect(
+    within(comments).queryByText("So much movement")
+  ).not.toBeInTheDocument();
 });
