@@ -9,6 +9,7 @@ const pieces: ArtPiece[] = [
     imageSource: "https://example.com/wheat-field.jpg",
     year: "1889",
     genre: "Landscape Painting",
+    colors: ["#37412E", "#8D7332", "#838665", "#718F98", "#9DA59E"],
   },
   {
     slug: "the-harvesters",
@@ -17,6 +18,7 @@ const pieces: ArtPiece[] = [
     imageSource: "https://example.com/the-harvesters.jpg",
     year: "1565",
     genre: "Genre Painting",
+    colors: ["#3C3A1E", "#C8A84B", "#7B7A4A", "#A39A6B", "#5E6B73"],
   },
   {
     slug: "water-lilies",
@@ -25,6 +27,7 @@ const pieces: ArtPiece[] = [
     imageSource: "https://example.com/water-lilies.jpg",
     year: "1906",
     genre: "Impressionism",
+    colors: ["#4F6B5A", "#8FA6B8", "#C9B9C7", "#2F4A3B", "#A3B58C"],
   },
 ];
 
